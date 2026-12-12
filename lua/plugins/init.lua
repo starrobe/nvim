@@ -43,9 +43,7 @@ end, {
   desc = "Diff current buffer against saved file",
 })
 
-vim.api.nvim_create_user_command("PackUpdate", function()
-  vim.pack.update()
-end, {})
+-- 更新插件用内置命令 :packupdate（Neovim 0.13+），无需自定义命令
 
 vim.api.nvim_create_user_command("PackClean", function()
   local non_active_plugins = vim
@@ -107,6 +105,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
     if client and client:supports_method("textDocument/completion") then
       vim.lsp.completion.enable(true, ev.data.client_id, ev.buf, {
         autotrigger = true,
+        -- commit_characters（0.13 新增，默认 true）：输入服务器声明的提交字符
+        -- （如 . ( [ 等）会自动确认当前选中项并插入该字符，等价于先 <C-y> 再输入。
+        -- 这里保持默认；如需关闭可显式设置 commit_characters = false。
         -- 去掉 kind（Keyword/Snippet 等），保留单词和 menu（类型/签名说明）
         convert = function(item)
           return { abbr = item.label, kind = "" }

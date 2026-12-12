@@ -16,14 +16,17 @@ local function make_stdin_formatter(base_cmd)
       vim.list_extend(args, { "--stdin-filepath", file })
     end
     vim.list_extend(args, { "-" }) -- 从 stdin 读取
-    vim.system(args, { stdin = vim.api.nvim_buf_get_lines(0, 0, -1, false), text = true }, function(out)
-      vim.schedule(function()
-        if out.code == 0 then
-          vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.split(out.stdout:gsub("\n$", ""), "\n", { plain = true }))
-        else
-          vim.notify("格式化失败: " .. (out.stderr or ""), vim.log.levels.ERROR)
-        end
-      end)
+    -- vim.async（0.13+）替代 vim.system 回调：await 子进程结果，代码更线性且天然支持取消
+    vim.async.run(function()
+      local out = vim.async.await(3, vim.system, args, {
+        stdin = vim.api.nvim_buf_get_lines(0, 0, -1, false),
+        text = true,
+      })
+      if out.code == 0 then
+        vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.split(out.stdout:gsub("\n$", ""), "\n", { plain = true }))
+      else
+        vim.notify("格式化失败: " .. (out.stderr or ""), vim.log.levels.ERROR)
+      end
     end)
   end
 end
