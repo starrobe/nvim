@@ -1,9 +1,18 @@
 -- =============================================================================
--- 这里只覆盖 UI 提示与 gitsigns 符号等「非语法高亮」的 group，与
--- config/highlight.lua（syntax off）无关。
+-- 颜色补充（无 colorscheme 的 Neutral 风格）
+--
+-- 本模块只覆盖「非语法高亮」的 group：UI 提示、搜索、diff、诊断、
+-- gitsigns 符号、补全菜单、snacks notifier 等，与 config/highlight.lua
+-- 的语法高亮开关相互独立。
+--
+-- 调色板集中定义在下方 c 表中，所有 group 统一引用，便于调整整体色相。
+-- 注意：M.apply 应在 colorscheme 加载（或 hi clear）之后调用；
+-- 若配色被重载，需要重新调用本模块。
 -- =============================================================================
 
--- 调色板
+-- -----------------------------------------------------------------------------
+-- 调色板（灰调、低饱和）
+-- -----------------------------------------------------------------------------
 local c = {
   rose = "#a06b75", -- 错误 / diff 删除 / 拼错
   amber = "#a38f63", -- 警告 / 应大写
@@ -17,8 +26,11 @@ local c = {
 
 local M = {}
 
---- 应用颜色覆盖（需在 colorscheme 之后调用）
+--- 应用所有颜色覆盖（需在 colorscheme / hi clear 之后调用）
 function M.apply()
+  -- ---------------------------------------------------------------------------
+  -- 提示与消息
+  -- ---------------------------------------------------------------------------
   -- 提示符颜色（hit-enter / more-prompt）—— 清为默认色
   vim.api.nvim_set_hl(0, "Question", {})
   vim.api.nvim_set_hl(0, "MoreMsg", {})
@@ -30,19 +42,29 @@ function M.apply()
   vim.api.nvim_set_hl(0, "ErrorMsg", { fg = c.rose })
   vim.api.nvim_set_hl(0, "WarningMsg", { fg = c.amber })
 
-  -- 搜索当前匹配（默认亮黄 bg）/ 不可见字符（默认亮青）—— 改为与选区一致的灰调
+  -- ---------------------------------------------------------------------------
+  -- 搜索与不可见字符
+  -- ---------------------------------------------------------------------------
+  -- 搜索当前匹配（默认亮黄 bg）/ 不可见字符（默认亮青）—— 改为灰调
   vim.api.nvim_set_hl(0, "IncSearch", { bg = c.gray })
   vim.api.nvim_set_hl(0, "CurSearch", { bg = c.gray })
   vim.api.nvim_set_hl(0, "Search", { bg = c.gray }) -- Substitute link 到 Search，一并变灰
   vim.api.nvim_set_hl(0, "SpecialKey", { fg = c.gray })
 
-  -- 补全菜单：去掉匹配字串的加粗高亮（link 到 Pmenu/PmenuSel）
+  -- ---------------------------------------------------------------------------
+  -- 补全菜单
+  -- ---------------------------------------------------------------------------
+  -- 去掉匹配字串的加粗高亮：直接 link 回 Pmenu / PmenuSel
   vim.api.nvim_set_hl(0, "PmenuMatch", { link = "Pmenu" })
   vim.api.nvim_set_hl(0, "PmenuMatchSel", { link = "PmenuSel" })
 
-  -- snacks notifier 消息高亮：正文/标题/页脚/边框保留不透明背景（link 到 NormalFloat），
-  -- 仅取消诊断色；图标（compact 样式未使用）link 到无颜色 group。
-  -- notifier 在首次通知时会用 default link 重新挂上这些 group，所以这里用非默认 link。
+  -- ---------------------------------------------------------------------------
+  -- snacks.nvim notifier
+  -- ---------------------------------------------------------------------------
+  -- 正文 / 标题 / 页脚 / 边框保留不透明背景（link 到 NormalFloat），仅取消诊断色；
+  -- 图标 link 到无颜色的 SnacksNotifierPlain。
+  -- 注意：notifier 首次通知时会用 default link 重新挂上这些 group，
+  -- 空定义会被 default 覆盖，因此这里使用非默认 link。
   vim.api.nvim_set_hl(0, "SnacksNotifierPlain", {})
   for _, level in ipairs({ "Error", "Warn", "Info", "Debug", "Trace" }) do
     for _, part in ipairs({ "", "Title", "Footer", "Border" }) do
@@ -55,19 +77,27 @@ function M.apply()
   vim.api.nvim_set_hl(0, "SnacksNotifierHistoryTitle", { link = "SnacksNotifierPlain" })
   vim.api.nvim_set_hl(0, "SnacksNotifierHistoryDateTime", { link = "SnacksNotifierPlain" })
 
-  -- 浮动窗口标题/页脚背景：默认 bg 为 nil（透明），设为 NormalFloat 的背景使其不透明
+  -- ---------------------------------------------------------------------------
+  -- 浮动窗口
+  -- ---------------------------------------------------------------------------
+  -- FloatTitle / FloatFooter 默认 bg 为 nil（透明），设为 NormalFloat 的背景使其不透明
   local float_bg = vim.api.nvim_get_hl(0, { name = "NormalFloat", link = false }).bg
   if float_bg then
     vim.api.nvim_set_hl(0, "FloatTitle", { bg = float_bg, update = true })
     vim.api.nvim_set_hl(0, "FloatFooter", { bg = float_bg, update = true })
   end
 
-  -- gitsigns 符号颜色 —— 灰调但提高饱和度，拉开绿(Add)/蓝(Change) 的色相便于分辨
+  -- ---------------------------------------------------------------------------
+  -- gitsigns 符号
+  -- ---------------------------------------------------------------------------
+  -- 灰调但提高饱和度，拉开绿(Add)/蓝(Change) 的色相便于分辨
   vim.api.nvim_set_hl(0, "GitSignsAdd", { fg = c.green })
   vim.api.nvim_set_hl(0, "GitSignsChange", { fg = c.blue })
   vim.api.nvim_set_hl(0, "GitSignsDelete", { fg = c.rose_gray })
 
-  -- 诊断颜色 —— 与 gitsigns 同款灰调
+  -- ---------------------------------------------------------------------------
+  -- 诊断
+  -- ---------------------------------------------------------------------------
   -- 基座 DiagnosticXxx 的 fg 由 virtual text / float 的 default link 继承；
   -- 下划线 squiggle 颜色由 DiagnosticUnderlineXxx 的 sp 控制（update 保留 underline）。
   local diag_colors = {
@@ -82,12 +112,17 @@ function M.apply()
     vim.api.nvim_set_hl(0, "DiagnosticUnderline" .. d[1], { sp = d[2], update = true })
   end
 
-  -- diff / 目录 / 拼写 —— 去饱和，与错误/诊断色保持一致
+  -- ---------------------------------------------------------------------------
+  -- diff / 目录 / quickfix / 拼写
+  -- ---------------------------------------------------------------------------
+  -- 去饱和，与错误/诊断色保持一致
   vim.api.nvim_set_hl(0, "DiffAdd", { bg = c.gray })
   vim.api.nvim_set_hl(0, "DiffText", { bg = c.gray }) -- DiffTextAdd link 到 DiffText
   vim.api.nvim_set_hl(0, "DiffDelete", { fg = c.rose })
   vim.api.nvim_set_hl(0, "Directory", { fg = c.blue })
   vim.api.nvim_set_hl(0, "QuickFixLine", { bg = c.panel })
+
+  -- 拼写检查：仅设置下划线颜色（sp），保留其它拼写属性
   local spell_colors = {
     { "Bad", c.rose }, -- 拼错 → 玫瑰红
     { "Cap", c.amber }, -- 应大写 → 灰琥珀
