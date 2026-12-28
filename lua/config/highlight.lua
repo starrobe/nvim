@@ -66,15 +66,21 @@ local function clear_syntax_groups()
   end
 end
 
--- 重新加载 colorscheme，恢复全部 group 定义（含 @xxx 与 @lsp.xxx 的 link）
+-- 恢复全部 group 定义（含 @xxx 与 @lsp.xxx 的 link）
 local function restore_syntax_groups()
   if vim.g.colors_name and vim.g.colors_name ~= "" then
     vim.cmd.colorscheme(vim.g.colors_name)
-    -- 重载 colorscheme 会一并恢复背景色，透明背景若已开启需重新应用
-    pcall(function()
-      require("config.transparent").reapply()
-    end)
+  else
+    -- 未使用 colorscheme（Neutral 默认）：hi clear 可恢复 Neovim 默认配色
+    vim.cmd("highlight clear")
   end
+  -- 恢复默认配色会重置 UI 覆盖与透明背景，需重新应用
+  pcall(function()
+    require("config.transparent").reapply()
+  end)
+  pcall(function()
+    require("config.colors").apply()
+  end)
 end
 
 --- 开启/关闭语法高亮

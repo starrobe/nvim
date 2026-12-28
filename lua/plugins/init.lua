@@ -43,24 +43,9 @@ end, {
   desc = "Diff current buffer against saved file",
 })
 
--- 更新插件用内置命令 :packupdate（Neovim 0.13+），无需自定义命令
-
-vim.api.nvim_create_user_command("PackClean", function()
-  local non_active_plugins = vim
-    .iter(vim.pack.get())
-    :filter(function(x)
-      return not x.active
-    end)
-    :map(function(x)
-      return x.spec.name
-    end)
-    :totable()
-  if #non_active_plugins == 0 then
-    vim.notify("没有需要卸载的插件。", vim.log.levels.INFO)
-    return
-  end
-  vim.pack.del(non_active_plugins)
-end, {})
+-- 插件管理使用内置命令（Neovim 0.13+）：
+--   :packupdate     更新/安装插件
+--   :packdel ++all  清理未启用的插件
 
 -- which-key.nvim
 local wk = require("which-key")
@@ -154,12 +139,6 @@ require("snacks").setup({
   words = { enabled = true },
 })
 
--- 让 winblend 生效：snacks 检测到透明主题（Normal bg 为 nil）会强制 winblend=0，
--- 这里禁用该检测，使 options.lua 里的全局 vim.opt.winblend 能作用于浮动窗口。
-require("snacks.util").is_transparent = function()
-  return false
-end
-
 Snacks.toggle.inlay_hints():map("<leader>uh")
 Snacks.toggle.indent():map("<leader>ui")
 Snacks.toggle.diagnostics():map("<leader>ud")
@@ -217,8 +196,21 @@ local ensure_installed = {
 }
 require("nvim-treesitter").install(ensure_installed)
 
+-- 仅真正的 filetype 触发 treesitter（markdown_inline / regex 是注入用 parser）
+local ts_filetypes = vim.tbl_filter(function(ft)
+  return ft ~= "markdown_inline" and ft ~= "regex"
+end, ensure_installed)
+
+-- 折叠选项是窗口局部的：每次切换 buffer 时先复位，避免非 treesitter 文件残留 expr
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = ensure_installed,
+  callback = function()
+    vim.wo.foldmethod = "indent"
+    vim.wo.foldexpr = "0"
+  end,
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = ts_filetypes,
   callback = function()
     vim.treesitter.start()
     vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"

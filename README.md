@@ -26,7 +26,7 @@
 
 ## 🛠 依赖
 
-- **Neovim** ≥ 0.11（依赖内置 `vim.pack`）
+- **Neovim** ≥ 0.13（依赖内置 `vim.pack`、`vim.async` 及 0.13 的 LSP 补全特性）
 - **LSP 服务器**：`lua_ls`、`clangd`、`ty`、`ruff`、`ts_ls`、`marksman`
 - **格式化工具**：`stylua`（Lua）、`oxfmt`（JS/TS/Vue），其余语言走 LSP format
 
@@ -39,8 +39,9 @@ git clone <your-repo-url> ~/.config/nvim
 首次启动会自动安装插件；也可手动执行：
 
 ```vim
-:PackUpdate   " 更新/安装插件
-:PackClean    " 清理未启用的插件
+:packupdate      " 更新/安装插件
+:packdel ++all   " 清理未启用的插件
+:TSUpdate        " 更新 treesitter parser（插件更新后建议执行）
 ```
 
 ## ⌨️ 按键映射
