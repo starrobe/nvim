@@ -181,6 +181,13 @@ function M.apply()
   vim.api.nvim_set_hl(0, "WinSeparator", { fg = c.graphite })
 
   -- ---------------------------------------------------------------------------
+  -- 光标行 / 参考线 / quickfix
+  -- ---------------------------------------------------------------------------
+  vim.api.nvim_set_hl(0, "CursorLine", { bg = c.graphite })
+  vim.api.nvim_set_hl(0, "ColorColumn", { bg = c.graphite })
+  vim.api.nvim_set_hl(0, "QuickFixLine", { bg = c.graphite })
+
+  -- ---------------------------------------------------------------------------
   -- Diff（用于 :DiffOrig / diff 模式）
   -- ---------------------------------------------------------------------------
   -- 直接复用现有调色板：行级用语义前景色；inline 变化与删除行块用 graphite 背景
