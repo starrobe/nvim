@@ -1,9 +1,9 @@
 -- =============================================================================
 -- 颜色补充（无 colorscheme 的 Neutral 风格）
 --
--- 本模块只覆盖「非语法高亮」的 group：UI 提示、搜索、diff、诊断、
--- 补全菜单、snacks notifier 等，与 config/highlight.lua
--- 的语法高亮开关相互独立。
+-- 本模块覆盖 UI 提示、搜索、diff、诊断、补全菜单、snacks notifier 等
+-- 「非语法高亮」group，以及注释颜色（Comment / @comment）。
+-- 注释颜色不受语法高亮开关影响：关闭语法高亮时仍保留（见 apply_comment）。
 --
 -- 调色板集中定义在下方 c 表中，所有 group 统一引用，便于调整整体色相。
 -- 注意：M.apply 应在 colorscheme 加载（或 hi clear）之后调用；
@@ -19,14 +19,29 @@ local c = {
   teal = "#6b94a0", -- 信息 / 生僻词
   blue = "#7c8dc4", -- 提示 / 目录
   green = "#6aa184", -- ok / 本地拼写
+  comment = "#7a8590", -- 注释（灰蓝灰，低饱和且与正文区分）
   gray = "#4f5258", -- 选区 / 搜索 / 不可见字符
   panel = "#2c2e33", -- 淡背景（quickfix 当前行）
 }
 
 local M = {}
 
+--- 应用注释颜色
+--- 同时覆盖传统正则语法（Comment）、treesitter（@comment / @comment.documentation）
+--- 与 LSP 语义 token（@lsp.type.comment）的注释 group。
+function M.apply_comment()
+  local hl = { fg = c.comment, italic = true }
+  vim.api.nvim_set_hl(0, "Comment", hl)
+  vim.api.nvim_set_hl(0, "@comment", hl)
+  vim.api.nvim_set_hl(0, "@comment.documentation", hl)
+  vim.api.nvim_set_hl(0, "@lsp.type.comment", hl)
+end
+
 --- 应用所有颜色覆盖（需在 colorscheme / hi clear 之后调用）
 function M.apply()
+  -- 注释颜色（语法高亮关闭时也保留）
+  M.apply_comment()
+
   -- ---------------------------------------------------------------------------
   -- 提示与消息
   -- ---------------------------------------------------------------------------

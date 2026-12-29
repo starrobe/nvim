@@ -86,6 +86,10 @@ local function clear_syntax_groups()
   for _, group in ipairs(vim.fn.getcompletion("@", "highlight")) do
     vim.api.nvim_set_hl(0, group, {})
   end
+  -- 注释颜色由 colors.lua 统一维护，清空后重新应用，保证关闭语法高亮时注释仍着色
+  pcall(function()
+    require("config.colors").apply_comment()
+  end)
 end
 
 --- 恢复所有语法 group 的定义（含 @xxx 与 @lsp.xxx 的 link）
