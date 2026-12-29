@@ -20,7 +20,7 @@ local c = {
   lavender = "#9a86c0", -- 提示 / 目录
   sage = "#6aa184", -- ok
   slate = "#7a8590", -- 注释（灰蓝灰，低饱和且与正文区分）
-  graphite = "#4f5258", -- 选区 / 搜索 / 不可见字符
+  graphite = "#4f5258", -- 选区 / 搜索 / 不可见字符 / diff 背景
 }
 
 local M = {}
@@ -118,6 +118,16 @@ function M.apply()
   -- 目录
   -- ---------------------------------------------------------------------------
   vim.api.nvim_set_hl(0, "Directory", { fg = c.lavender })
+
+  -- ---------------------------------------------------------------------------
+  -- Diff（用于 :DiffOrig / diff 模式）
+  -- ---------------------------------------------------------------------------
+  -- 直接复用现有调色板：行级用语义前景色；inline 变化与删除行块用 graphite 背景
+  vim.api.nvim_set_hl(0, "DiffAdd", { fg = c.sage })
+  vim.api.nvim_set_hl(0, "DiffChange", { fg = c.amber })
+  vim.api.nvim_set_hl(0, "DiffText", { fg = c.amber, bg = c.graphite })
+  vim.api.nvim_set_hl(0, "DiffDelete", { bg = c.graphite })
+  vim.api.nvim_set_hl(0, "DiffTextAdd", { fg = c.sage, bg = c.graphite })
 end
 
 return M
