@@ -204,7 +204,6 @@ require("snacks").setup({
 -- 内置 toggle：显示当前状态并绑定 <leader>u* 快捷键
 Snacks.toggle.inlay_hints():map("<leader>uh") -- 内联提示（inlay hints）
 Snacks.toggle.indent():map("<leader>ui") -- 缩进参考线
-Snacks.toggle.diagnostics():map("<leader>ud") -- 诊断显示
 
 -- 自定义 toggle：语法高亮（调用 config.highlight 的开关）
 Snacks.toggle

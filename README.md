@@ -66,7 +66,8 @@ git clone <your-repo-url> ~/.config/nvim
 | `<leader>ss` / `<leader>sw` | Grep / 搜索光标词 |
 | `<leader>sh` / `<leader>sd` | 帮助 / 诊断列表 |
 | `<leader>sn` | 通知历史 |
-| `<leader>uh` / `<leader>ui` / `<leader>ud` | 内联提示 / 缩进线 / 诊断 开关 |
+| `<leader>uh` / `<leader>ui` | 内联提示 / 缩进线 开关 |
+| `<leader>ud` | 对比当前 buffer 与已保存文件（`:DiffOrig`） |
 | `<leader>us` | 语法高亮 开关（`syntax off`/`on`） |
 | `<leader>ut` | 透明背景 开关 |
 | `[[` / `]]` | 上一个 / 下一个引用 |
