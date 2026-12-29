@@ -14,11 +14,11 @@
 -- 调色板（灰调、低饱和）
 -- -----------------------------------------------------------------------------
 local c = {
-  rose = "#a06b75", -- 错误 / diff 删除 / 拼错
-  amber = "#a38f63", -- 警告 / 应大写
-  teal = "#6b94a0", -- 信息 / 生僻词
+  rose = "#a06b75", -- 错误 / diff 删除
+  amber = "#a38f63", -- 警告
+  teal = "#6b94a0", -- 信息
   blue = "#7c8dc4", -- 提示 / 目录
-  green = "#6aa184", -- ok / 本地拼写
+  green = "#6aa184", -- ok
   comment = "#7a8590", -- 注释（灰蓝灰，低饱和且与正文区分）
   gray = "#4f5258", -- 选区 / 搜索 / 不可见字符
   panel = "#2c2e33", -- 淡背景（quickfix 当前行）
@@ -119,7 +119,7 @@ function M.apply()
   end
 
   -- ---------------------------------------------------------------------------
-  -- diff / 目录 / quickfix / 拼写
+  -- diff / 目录 / quickfix
   -- ---------------------------------------------------------------------------
   -- 去饱和，与错误/诊断色保持一致
   vim.api.nvim_set_hl(0, "DiffAdd", { bg = c.gray })
@@ -127,17 +127,6 @@ function M.apply()
   vim.api.nvim_set_hl(0, "DiffDelete", { fg = c.rose })
   vim.api.nvim_set_hl(0, "Directory", { fg = c.blue })
   vim.api.nvim_set_hl(0, "QuickFixLine", { bg = c.panel })
-
-  -- 拼写检查：仅设置下划线颜色（sp），保留其它拼写属性
-  local spell_colors = {
-    { "Bad", c.rose }, -- 拼错 → 玫瑰红
-    { "Cap", c.amber }, -- 应大写 → 灰琥珀
-    { "Rare", c.teal }, -- 生僻词 → 灰青
-    { "Local", c.green }, -- 其它区域拼写 → 灰绿
-  }
-  for _, s in ipairs(spell_colors) do
-    vim.api.nvim_set_hl(0, "Spell" .. s[1], { sp = s[2], update = true })
-  end
 end
 
 return M
