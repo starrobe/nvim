@@ -14,12 +14,11 @@
 | 语法 | nvim-treesitter |
 | 导航 | flash.nvim、which-key.nvim |
 | UI | snacks.nvim、mini.icons、nvim-web-devicons |
-| Git | gitsigns.nvim |
 
 ## 🎨 外观
 
 默认采用「Neutral」风格：**关闭语法高亮**、**背景透明**、**不使用 colorscheme**（Neovim 默认配色），
-仅在 `lua/config/colors.lua` 手动补充了少量颜色（gitsigns 符号等）。
+仅在 `lua/config/colors.lua` 手动补充了少量颜色（诊断、diff 等）。
 
 - `<leader>us` — 切换语法高亮（默认关）
 - `<leader>ut` — 切换透明背景（默认开）
@@ -68,7 +67,6 @@ git clone <your-repo-url> ~/.config/nvim
 | `<leader>sh` / `<leader>sd` | 帮助 / 诊断列表 |
 | `<leader>sn` | 通知历史 |
 | `<leader>uh` / `<leader>ui` / `<leader>ud` | 内联提示 / 缩进线 / 诊断 开关 |
-| `<leader>ub` | Git Blame 开关 |
 | `<leader>us` | 语法高亮 开关（`syntax off`/`on`） |
 | `<leader>ut` | 透明背景 开关 |
 | `[[` / `]]` | 上一个 / 下一个引用 |

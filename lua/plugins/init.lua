@@ -38,8 +38,6 @@ vim.pack.add({
   -- LSP 配置与语法树
   gh("neovim/nvim-lspconfig"),
   gh("nvim-treesitter/nvim-treesitter"),
-  -- Git 集成（plugin/gitsigns.lua 会自动调用 setup()）
-  gh("lewis6991/gitsigns.nvim"),
 })
 
 -- 未使用 colorscheme（Neutral 风格）；需要恢复主题时取消注释
@@ -207,20 +205,6 @@ require("snacks").setup({
 Snacks.toggle.inlay_hints():map("<leader>uh") -- 内联提示（inlay hints）
 Snacks.toggle.indent():map("<leader>ui") -- 缩进参考线
 Snacks.toggle.diagnostics():map("<leader>ud") -- 诊断显示
-
--- 自定义 toggle：Git Blame（读取/切换 gitsigns 的 current_line_blame）
-Snacks.toggle
-  .new({
-    id = "git_blame",
-    name = "Git Blame",
-    get = function()
-      return require("gitsigns.config").config.current_line_blame
-    end,
-    set = function(state)
-      require("gitsigns").toggle_current_line_blame(state)
-    end,
-  })
-  :map("<leader>ub")
 
 -- 自定义 toggle：语法高亮（调用 config.highlight 的开关）
 Snacks.toggle

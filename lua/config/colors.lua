@@ -2,7 +2,7 @@
 -- 颜色补充（无 colorscheme 的 Neutral 风格）
 --
 -- 本模块只覆盖「非语法高亮」的 group：UI 提示、搜索、diff、诊断、
--- gitsigns 符号、补全菜单、snacks notifier 等，与 config/highlight.lua
+-- 补全菜单、snacks notifier 等，与 config/highlight.lua
 -- 的语法高亮开关相互独立。
 --
 -- 调色板集中定义在下方 c 表中，所有 group 统一引用，便于调整整体色相。
@@ -17,9 +17,8 @@ local c = {
   rose = "#a06b75", -- 错误 / diff 删除 / 拼错
   amber = "#a38f63", -- 警告 / 应大写
   teal = "#6b94a0", -- 信息 / 生僻词
-  blue = "#7c8dc4", -- 提示 / change / 目录
-  green = "#6aa184", -- ok / add / 本地拼写
-  rose_gray = "#9a8085", -- gitsigns 删除符号（更灰的玫瑰）
+  blue = "#7c8dc4", -- 提示 / 目录
+  green = "#6aa184", -- ok / 本地拼写
   gray = "#4f5258", -- 选区 / 搜索 / 不可见字符
   panel = "#2c2e33", -- 淡背景（quickfix 当前行）
 }
@@ -88,14 +87,6 @@ function M.apply()
   end
 
   -- ---------------------------------------------------------------------------
-  -- gitsigns 符号
-  -- ---------------------------------------------------------------------------
-  -- 灰调但提高饱和度，拉开绿(Add)/蓝(Change) 的色相便于分辨
-  vim.api.nvim_set_hl(0, "GitSignsAdd", { fg = c.green })
-  vim.api.nvim_set_hl(0, "GitSignsChange", { fg = c.blue })
-  vim.api.nvim_set_hl(0, "GitSignsDelete", { fg = c.rose_gray })
-
-  -- ---------------------------------------------------------------------------
   -- 诊断
   -- ---------------------------------------------------------------------------
   -- 基座 DiagnosticXxx 的 fg 由 virtual text / float 的 default link 继承；
@@ -104,8 +95,8 @@ function M.apply()
     { "Error", c.rose }, -- 玫瑰红
     { "Warn", c.amber }, -- 灰琥珀
     { "Info", c.teal }, -- 灰青
-    { "Hint", c.blue }, -- 灰蓝（同 GitSignsChange）
-    { "Ok", c.green }, -- 灰绿（同 GitSignsAdd）
+    { "Hint", c.blue }, -- 灰蓝（同 Directory）
+    { "Ok", c.green }, -- 灰绿
   }
   for _, d in ipairs(diag_colors) do
     vim.api.nvim_set_hl(0, "Diagnostic" .. d[1], { fg = d[2] })

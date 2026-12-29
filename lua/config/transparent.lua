@@ -21,7 +21,7 @@ local enabled = true
 local bg_groups = {
   "Normal", -- 正文背景
   "NormalNC", -- 非当前窗口背景
-  "SignColumn", -- 符号列（gitsigns 等）
+  "SignColumn", -- 符号列
   "FoldColumn", -- 折叠列
   "TabLineFill", -- 标签页空白处
 }

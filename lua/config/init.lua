@@ -34,7 +34,7 @@ vim.diagnostic.config({
 -- -----------------------------------------------------------------------------
 -- highlight    默认关闭语法高亮（实现 :syntax off 的效果）
 -- transparent  默认开启透明背景（透出终端背景）
--- colors       无 colorscheme 时补充 UI / 诊断 / gitsigns 等颜色
+-- colors       无 colorscheme 时补充 UI / 诊断等颜色
 --
 -- 注意：colors.apply 放在最后，确保其颜色覆盖不被前面的步骤重置。
 require("config.highlight").apply()
