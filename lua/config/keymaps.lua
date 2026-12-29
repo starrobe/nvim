@@ -144,7 +144,7 @@ map("n", "[[", function()
   Snacks.words.jump(-vim.v.count1)
 end, { desc = "Pre Reference" })
 -- 悬浮显示当前行 git blame
-map("n", "<leader>uB", function()
+map("n", "<leader>ub", function()
   Snacks.git.blame_line()
 end, { desc = "Git Blame Line" })
 
