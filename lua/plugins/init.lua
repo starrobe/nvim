@@ -272,11 +272,14 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- 对 treesitter 支持的 filetype：启动高亮、按语法树折叠、使用 treesitter 缩进
+-- 对 treesitter 支持的 filetype：按语法树折叠、使用 treesitter 缩进
+-- 语法高亮默认关闭：只有 <leader>us 开启语法高亮时才启动 treesitter highlighter
 vim.api.nvim_create_autocmd("FileType", {
   pattern = ts_filetypes,
-  callback = function()
-    vim.treesitter.start()
+  callback = function(ev)
+    if require("config.highlight").is_enabled() then
+      pcall(vim.treesitter.start, ev.buf)
+    end
     vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
     vim.wo.foldmethod = "expr"
     vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
