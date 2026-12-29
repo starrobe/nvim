@@ -58,8 +58,9 @@ function M.apply()
   -- 成功消息，以及 progress message 在 status=success 时的标题（如 :packupdate 100%）
   vim.api.nvim_set_hl(0, "OkMsg", { fg = c.sage })
 
-  -- 消息区域正文 / 分隔线，以及 shell 命令的 stdout / stderr 消息
-  vim.api.nvim_set_hl(0, "MsgArea", { fg = c.slate })
+  -- 消息区域 / 命令行输入使用 Normal 前景色（cmdline 输入文字跟随 MsgArea）
+  vim.api.nvim_set_hl(0, "MsgArea", { link = "Normal" })
+  -- 消息分隔线与 shell 命令的 stdout / stderr 消息
   vim.api.nvim_set_hl(0, "MsgSeparator", { fg = c.graphite })
   vim.api.nvim_set_hl(0, "StdoutMsg", { fg = c.slate })
   vim.api.nvim_set_hl(0, "StderrMsg", { fg = c.rose })
