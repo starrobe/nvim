@@ -88,7 +88,7 @@ local function clear_syntax_groups()
   end
   -- 注释颜色由 colors.lua 统一维护，清空后重新应用，保证关闭语法高亮时注释仍着色
   pcall(function()
-    require("config.colors").apply_comment()
+    require("config.colors").apply()
   end)
 end
 

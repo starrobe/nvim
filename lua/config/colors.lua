@@ -3,7 +3,7 @@
 --
 -- 本模块覆盖 UI 提示、搜索、diff、诊断、补全菜单、snacks notifier 等
 -- 「非语法高亮」group，以及注释颜色（Comment / @comment）。
--- 注释颜色不受语法高亮开关影响：关闭语法高亮时仍保留（见 apply_comment）。
+-- 注释颜色不受语法高亮开关影响：关闭语法高亮时仍保留。
 --
 -- 调色板集中定义在下方 c 表中，所有 group 统一引用，便于调整整体色相。
 -- 注意：M.apply 应在 colorscheme 加载（或 hi clear）之后调用；
@@ -14,33 +14,29 @@
 -- 调色板（灰调、低饱和）
 -- -----------------------------------------------------------------------------
 local c = {
-  rose = "#a06b75", -- 错误 / diff 删除
+  rose = "#a06b75", -- 错误
   amber = "#a38f63", -- 警告
   teal = "#6b94a0", -- 信息
-  blue = "#7c8dc4", -- 提示 / 目录
-  green = "#6aa184", -- ok
-  comment = "#7a8590", -- 注释（灰蓝灰，低饱和且与正文区分）
-  gray = "#4f5258", -- 选区 / 搜索 / 不可见字符
-  panel = "#2c2e33", -- 淡背景（quickfix 当前行）
+  lavender = "#9a86c0", -- 提示 / 目录
+  sage = "#6aa184", -- ok
+  slate = "#7a8590", -- 注释（灰蓝灰，低饱和且与正文区分）
+  graphite = "#4f5258", -- 选区 / 搜索 / 不可见字符
 }
 
 local M = {}
 
---- 应用注释颜色
---- 同时覆盖传统正则语法（Comment）、treesitter（@comment / @comment.documentation）
---- 与 LSP 语义 token（@lsp.type.comment）的注释 group。
-function M.apply_comment()
-  local hl = { fg = c.comment, italic = true }
-  vim.api.nvim_set_hl(0, "Comment", hl)
-  vim.api.nvim_set_hl(0, "@comment", hl)
-  vim.api.nvim_set_hl(0, "@comment.documentation", hl)
-  vim.api.nvim_set_hl(0, "@lsp.type.comment", hl)
-end
-
 --- 应用所有颜色覆盖（需在 colorscheme / hi clear 之后调用）
 function M.apply()
-  -- 注释颜色（语法高亮关闭时也保留）
-  M.apply_comment()
+  -- ---------------------------------------------------------------------------
+  -- 注释（不受语法高亮开关影响）
+  -- ---------------------------------------------------------------------------
+  -- 同时覆盖传统正则语法（Comment）、treesitter（@comment / @comment.documentation）
+  -- 与 LSP 语义 token（@lsp.type.comment）的注释 group
+  local comment_hl = { fg = c.slate, italic = true }
+  vim.api.nvim_set_hl(0, "Comment", comment_hl)
+  vim.api.nvim_set_hl(0, "@comment", comment_hl)
+  vim.api.nvim_set_hl(0, "@comment.documentation", comment_hl)
+  vim.api.nvim_set_hl(0, "@lsp.type.comment", comment_hl)
 
   -- ---------------------------------------------------------------------------
   -- 提示与消息
@@ -60,10 +56,10 @@ function M.apply()
   -- 搜索与不可见字符
   -- ---------------------------------------------------------------------------
   -- 搜索当前匹配（默认亮黄 bg）/ 不可见字符（默认亮青）—— 改为灰调
-  vim.api.nvim_set_hl(0, "IncSearch", { bg = c.gray })
-  vim.api.nvim_set_hl(0, "CurSearch", { bg = c.gray })
-  vim.api.nvim_set_hl(0, "Search", { bg = c.gray }) -- Substitute link 到 Search，一并变灰
-  vim.api.nvim_set_hl(0, "SpecialKey", { fg = c.gray })
+  vim.api.nvim_set_hl(0, "IncSearch", { bg = c.graphite })
+  vim.api.nvim_set_hl(0, "CurSearch", { bg = c.graphite })
+  vim.api.nvim_set_hl(0, "Search", { bg = c.graphite }) -- Substitute link 到 Search，一并变灰
+  vim.api.nvim_set_hl(0, "SpecialKey", { fg = c.graphite })
 
   -- ---------------------------------------------------------------------------
   -- 补全菜单
@@ -110,8 +106,8 @@ function M.apply()
     { "Error", c.rose }, -- 玫瑰红
     { "Warn", c.amber }, -- 灰琥珀
     { "Info", c.teal }, -- 灰青
-    { "Hint", c.blue }, -- 灰蓝（同 Directory）
-    { "Ok", c.green }, -- 灰绿
+    { "Hint", c.lavender }, -- 灰紫（同 Directory）
+    { "Ok", c.sage }, -- 灰绿
   }
   for _, d in ipairs(diag_colors) do
     vim.api.nvim_set_hl(0, "Diagnostic" .. d[1], { fg = d[2] })
@@ -119,14 +115,9 @@ function M.apply()
   end
 
   -- ---------------------------------------------------------------------------
-  -- diff / 目录 / quickfix
+  -- 目录
   -- ---------------------------------------------------------------------------
-  -- 去饱和，与错误/诊断色保持一致
-  vim.api.nvim_set_hl(0, "DiffAdd", { bg = c.gray })
-  vim.api.nvim_set_hl(0, "DiffText", { bg = c.gray }) -- DiffTextAdd link 到 DiffText
-  vim.api.nvim_set_hl(0, "DiffDelete", { fg = c.rose })
-  vim.api.nvim_set_hl(0, "Directory", { fg = c.blue })
-  vim.api.nvim_set_hl(0, "QuickFixLine", { bg = c.panel })
+  vim.api.nvim_set_hl(0, "Directory", { fg = c.lavender })
 end
 
 return M
