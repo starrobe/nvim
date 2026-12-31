@@ -198,7 +198,7 @@ require("snacks").setup({
   -- 自定义状态列（配合 laststatus=0 的无状态栏风格）
   statuscolumn = { enabled = true },
   -- 光标下单词高亮与引用跳转（[[ / ]]）
-  words = { enabled = true },
+  -- words = { enabled = true },
 })
 
 -- 内置 toggle：显示当前状态并绑定 <leader>u* 快捷键
