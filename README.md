@@ -8,7 +8,7 @@
 
 | 类别 | 插件 |
 |------|------|
-| 主题 | 透明背景，纯白字体 |
+| 主题 | [neutral.nvim](https://github.com/starrobe/neutral.nvim)（关闭语法高亮、透明背景、低饱和调色板） |
 | 补全 | 原生 `vim.lsp.completion`（内置） |
 | LSP | nvim-lspconfig |
 | 语法 | nvim-treesitter |
@@ -17,8 +17,8 @@
 
 ## 🎨 外观
 
-默认采用「Neutral」风格：**关闭语法高亮**、**背景透明**、**不使用 colorscheme**（Neovim 默认配色），
-仅在 `lua/config/colors.lua` 手动补充了少量颜色（诊断、diff 等）。
+默认采用 [neutral.nvim](https://github.com/starrobe/neutral.nvim) 提供的「Neutral」风格：
+**关闭语法高亮**、**背景透明**、低饱和灰调调色板，通过 `vim.cmd.colorscheme("neutral")` 启用。
 
 - `<leader>us` — 切换语法高亮（默认关）
 - `<leader>ut` — 切换透明背景（默认开）
@@ -82,12 +82,9 @@ git clone <your-repo-url> ~/.config/nvim
 │   │   ├── init.lua      # 组合入口 + 诊断配置
 │   │   ├── options.lua   # 编辑器选项
 │   │   ├── keymaps.lua   # 按键映射
-│   │   ├── format.lua    # 格式化（按文件类型分发 formatter）
-│   │   ├── highlight.lua # 语法高亮开关（syntax off/on）
-│   │   ├── transparent.lua # 透明背景开关
-│   │   └── colors.lua    # 未启用 colorscheme 时补充的部分颜色
+│   │   └── format.lua    # 格式化（按文件类型分发 formatter）
 │   └── plugins/
-│       └── init.lua      # 插件声明与配置
+│       └── init.lua      # 插件声明与配置（含 neutral.nvim 主题加载）
 ├── after/
 │   ├── ftplugin/
 │   │   └── lua.lua       # Lua 文件缩进设置（2 空格）

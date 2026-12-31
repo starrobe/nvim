@@ -25,7 +25,9 @@ end
 -- =============================================================================
 
 vim.pack.add({
-  -- 配色（默认不使用，保留以便按需启用）
+  -- 当前主题（关闭语法高亮、透明背景、低饱和调色板）
+  gh("starrobe/neutral.nvim"),
+  -- 备用配色（默认不使用，保留以便按需启用）
   gh("folke/tokyonight.nvim"),
   gh("ellisonleao/gruvbox.nvim"),
   -- 按键提示 / 快速跳转 / UI 套件
@@ -40,7 +42,9 @@ vim.pack.add({
   gh("nvim-treesitter/nvim-treesitter"),
 })
 
--- 未使用 colorscheme（Neutral 风格）；需要恢复主题时取消注释
+-- 启用 Neutral 主题（语法高亮默认关、透明背景、调色板）
+vim.cmd.colorscheme("neutral")
+-- 需要恢复其它主题时，将上方改为 "tokyonight-storm" 等
 -- vim.cmd.colorscheme("tokyonight-storm")
 -- 内置的撤销历史可视化插件（按需启用）
 -- vim.cmd.packadd("nvim.undotree")
@@ -205,30 +209,30 @@ require("snacks").setup({
 Snacks.toggle.inlay_hints():map("<leader>uh") -- 内联提示（inlay hints）
 Snacks.toggle.indent():map("<leader>ui") -- 缩进参考线
 
--- 自定义 toggle：语法高亮（调用 config.highlight 的开关）
+-- 自定义 toggle：语法高亮（调用 neutral.nvim 的开关）
 Snacks.toggle
   .new({
     id = "syntax_highlight",
     name = "Syntax Highlight",
     get = function()
-      return require("config.highlight").is_enabled()
+      return require("neutral").is_syntax_enabled()
     end,
     set = function(state)
-      require("config.highlight").set_enabled(state)
+      require("neutral").set_syntax_enabled(state)
     end,
   })
   :map("<leader>us")
 
--- 自定义 toggle：透明背景（调用 config.transparent 的开关）
+-- 自定义 toggle：透明背景（调用 neutral.nvim 的开关）
 Snacks.toggle
   .new({
     id = "transparent",
     name = "Transparent Background",
     get = function()
-      return require("config.transparent").is_enabled()
+      return require("neutral").is_transparent_enabled()
     end,
     set = function(state)
-      require("config.transparent").set_enabled(state)
+      require("neutral").set_transparent_enabled(state)
     end,
   })
   :map("<leader>ut")
@@ -272,13 +276,10 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- 对 treesitter 支持的 filetype：按语法树折叠、使用 treesitter 缩进
--- 语法高亮默认关闭：只有 <leader>us 开启语法高亮时才启动 treesitter highlighter
+-- 高亮器由 neutral.nvim 在语法高亮开启时负责启动（默认关闭）
 vim.api.nvim_create_autocmd("FileType", {
   pattern = ts_filetypes,
-  callback = function(ev)
-    if require("config.highlight").is_enabled() then
-      pcall(vim.treesitter.start, ev.buf)
-    end
+  callback = function()
     vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
     vim.wo.foldmethod = "expr"
     vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
